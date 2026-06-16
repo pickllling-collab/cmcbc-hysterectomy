@@ -151,11 +151,19 @@
       <span class="slide-title" id="slideTitle">자궁적출술 소개</span>
     </div>
     <div class="video-wrap">
-      <video id="mainVideo" controls playsinline preload="metadata"></video>
-      <div class="end-overlay" id="endOverlay">
+      <div id="videoContainer" style="width:100%;position:relative;padding-top:56.25%;background:#0a0e14">
+        <iframe id="mainVideo" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none" allowfullscreen allow="autoplay"></iframe>
+      </div>
+      <div class="end-overlay" id="endOverlay" style="display:none">
         <div class="end-msg">이 설명이 끝났습니다<span>아래 "다음" 버튼을 눌러 계속 진행하세요</span></div>
         <button class="replay-btn" onclick="replayVideo()">↺ 다시 보기</button>
       </div>
+    </div>
+    <div style="padding:10px 20px;background:#f8fafc;border-top:1px solid var(--border);text-align:center">
+      <button onclick="onSlideEnded()" style="background:var(--done);color:#fff;border:none;padding:9px 24px;border-radius:99px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">
+        ✅ 이 페이지 시청 완료 → 다음으로
+      </button>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:6px">영상이 끝난 후 버튼을 눌러주세요</div>
     </div>
     <div class="controls">
       <button class="btn btn-prev" id="prevBtn" onclick="goPrev()" disabled>← 이전</button>
@@ -197,12 +205,33 @@ window._rtdb=rtdb; window._ref=ref; window._onDisconnect=onDisconnect; window._r
 <script>
 const TOTAL=18;
 const slideTitles=["자궁적출술 소개","자궁적출술 소개","여성생식기 구조와 기능","전자궁 적출술","자궁적출술 적응증","자궁적출술 방법(복강경 수술, 개복 수술, 로봇수술)","자궁적출술 방법(복강경 수술, 개복 수술, 로봇수술)","복강경 하 자궁 적출술(발생 가능한 증상)","복강경 하 자궁 적출술(수술 후 관리)","복강경 하 자궁 적출술(수술 후 관리)","수술 전 설명","수술 전 준비 : 전신마취","전신마취 합병증","수혈가능성 설명","수술 후 통증 조절","비급여 물품 사용에 대한 설명","Q&A","응원 메세지"];
-const videoSrcs=Array.from({length:TOTAL},(_,i)=>`slide_${String(i+1).padStart(2,'0')}.mp4`);
+// 구글 드라이브 파일 ID (slide_01 ~ slide_18 순서)
+const driveIds=[
+  "17GE9GcRUDz-PlP7rqRDwRR5RO-AfmymW", // 01
+  "1w-Y7qq6SGqv8W6Wmkyyc-dxe9oxk4fVX", // 02
+  "1_nB5iO18AuM8Pb6aZz8zoYIQit2K1PC0", // 03
+  "1PTPp087zYRDB1n9aHSx65syFFEF71yp6", // 04
+  "1mmQnEugwlAHjKq_4NJu32R6dNjzs7EL7", // 05
+  "1Bq8o_pUxwi4UGGC1oqEBOY5Hwd1AYtkr", // 06
+  "1_IgI5wD93Fvlz1UOvgNqFWO6vtoeXvfu", // 07
+  "1UtUvP9MZKhLMo7-kO76bjILkGSLG1FRQ", // 08
+  "1n1EaUCBzjNADbNhq0vHnnxgTwvijzDWm", // 09
+  "1WlX5-dEFWNxhTn6VkiCjeuAurJGlf5cm", // 10
+  "1at-Dux9L1uaFYsKikxaEEvIWtgLRGe6X", // 11
+  "1R9ztjZSKT65ku8csbNE5lyBZLT3Kbh-C", // 12
+  "1qnTnvSNH6WuKErYqQOE7mErrdPcmdGnj", // 13
+  "1767NLm71-Rga0MNQzU8GXqTuGR_Nx5G0", // 14
+  "1D07Xt3bINHwsrr3E-MPtbK2rvjzl3E3A", // 15
+  "1q5RyGfvQqvu4s8pDpuDxzwgbOucjiKpS", // 16
+  "1L7-1KPnzbhvXkdbWqTOPDiEKm1OlVK3Z", // 17
+  "1EAqiL8GGx5e5ZBaDRasNBbmv5uWStAmj"  // 18
+];
+const videoSrcs=driveIds.map(id=>`https://drive.google.com/uc?export=download&id=${id}`);
 let current=0,watched=new Array(TOTAL).fill(false),patientInfo={},sessionStart=null,sessionDocId=null;
 let slideData=Array.from({length:TOTAL},(_,i)=>({index:i,title:slideTitles[i],watchCount:0,replayCount:0,totalWatchSec:0,startTimes:[],pauseCount:0,completed:false}));
 let currentPlayStart=null,isPlaying=false,videoReady=false,pushInterval=null;
 
-const mainVideo=document.getElementById('mainVideo');
+const mainVideo=document.getElementById('mainVideo'); // iframe
 const slideBadge=document.getElementById('slideBadge');
 const slideTitle=document.getElementById('slideTitle');
 const prevBtn=document.getElementById('prevBtn');
@@ -341,43 +370,52 @@ function showPlayer(){
 function loadSlide(index){
   if(currentPlayStart!==null){slideData[current].totalWatchSec+=Math.round((Date.now()-currentPlayStart)/1000);currentPlayStart=null;}
   current=index; videoReady=false; isPlaying=false; videoEnded=false; pauseStartTime=null;
-  mainVideo.src=videoSrcs[index]; mainVideo.load(); mainVideo.play();
+  // 구글 드라이브 iframe embed (autoplay=1)
+  mainVideo.src=`https://drive.google.com/file/d/${driveIds[index]}/preview?autoplay=1`;
   slideData[index].watchCount++; slideData[index].startTimes.push(new Date().toISOString());
+  // 구글 드라이브는 ended 이벤트 감지 불가 → 영상 길이 기반 타이머로 대체
+  startSlideTimer(index);
   slideBadge.textContent=index+1; slideTitle.textContent=slideTitles[index];
   endOverlay.classList.remove('visible'); setNextEnabled(false); prevBtn.disabled=(index===0);
   updateProgress(); updateDots(); pushStatus('시청중');
 }
 
-mainVideo.addEventListener('playing',()=>{
+// 구글 드라이브 iframe은 video 이벤트 감지 불가
+// → 타이머로 시청 시간 추적, 수동으로 완료 처리
+let slideTimer=null;
+
+function startSlideTimer(index){
+  if(slideTimer)clearInterval(slideTimer);
   videoReady=true; isPlaying=true; videoEnded=false;
-  // 일시정지 지속 시간 측정 종료
-  if(pauseStartTime!==null){
-    slideData[current].pauseTotalSec+=Math.round((Date.now()-pauseStartTime)/1000);
-    pauseStartTime=null;
-  }
-  if(!currentPlayStart)currentPlayStart=Date.now();
+  currentPlayStart=Date.now();
   endOverlay.classList.remove('visible');
   pushStatus('시청중');
-});
-mainVideo.addEventListener('pause',()=>{
-  if(!videoReady||mainVideo.ended||videoEnded||!isPlaying)return; // ✅ videoEnded로 영상 종료 후 pause 완전 차단
-  isPlaying=false;
-  if(currentPlayStart){slideData[current].totalWatchSec+=Math.round((Date.now()-currentPlayStart)/1000);currentPlayStart=null;}
-  slideData[current].pauseCount++;
-  pauseStartTime=Date.now(); // ✅ 일시정지 시작 시각 기록
-  pushStatus('일시정지');
-});
-mainVideo.addEventListener('play',()=>{if(videoReady){isPlaying=true;if(!currentPlayStart)currentPlayStart=Date.now();pushStatus('시청중');}endOverlay.classList.remove('visible');});
-mainVideo.addEventListener('ended',()=>{
-  videoEnded=true; // ✅ ended 플래그 설정 - 이후 pause 이벤트 차단
-  pauseStartTime=null; // ✅ 혹시 남아있는 일시정지 타이머 초기화
-  if(currentPlayStart){slideData[current].totalWatchSec+=Math.round((Date.now()-currentPlayStart)/1000);currentPlayStart=null;}
-  isPlaying=false; slideData[current].completed=true; watched[current]=true;
-  endOverlay.classList.add('visible'); setNextEnabled(true); updateDots();
+  // 1초마다 시청 시간 누적
+  slideTimer=setInterval(()=>{
+    if(isPlaying && currentPlayStart){
+      slideData[current].totalWatchSec+=1;
+    }
+  },1000);
+}
+
+function stopSlideTimer(){
+  if(slideTimer){clearInterval(slideTimer);slideTimer=null;}
+  if(currentPlayStart){currentPlayStart=null;}
+}
+
+// 다시보기 버튼용 replay 이벤트 대체
+function onSlideEnded(){
+  stopSlideTimer();
+  videoEnded=true; isPlaying=false;
+  pauseStartTime=null;
+  slideData[current].completed=true;
+  watched[current]=true;
+  endOverlay.classList.add('visible');
+  setNextEnabled(true); updateDots();
   if(current===TOTAL-1){nextBtn.textContent='완료 ✓';nextBtn.classList.add('btn-finish');}
   if(watched.every(Boolean))document.getElementById('allDoneHint').classList.add('visible');
   pushStatus(current===TOTAL-1?'시청완료':'슬라이드종료');
-});
+}
 
 function updateStatusBadge(status){
   const el=document.getElementById('statusBadgeEl');
