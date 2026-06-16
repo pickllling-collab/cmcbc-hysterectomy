@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>자궁적출술 동의서 설명 영상</title>
+  <style>
+    :root{--bg:#f0f4f8;--surface:#fff;--primary:#2e6da4;--primary-dark:#1e4f7a;--accent:#5ba3d9;--text:#1a2535;--text-muted:#5a6a80;--border:#d0dce8;--done:#3aaa6e;--shadow:0 4px 24px rgba(46,109,164,.10);--radius:14px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 0 60px;color:var(--text)}
+    header{width:100%;background:var(--primary);padding:18px 32px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 12px rgba(46,109,164,.18)}
+    .logo{width:38px;height:38px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+    .title-block h1{font-size:17px;font-weight:700;color:#fff;letter-spacing:-.3px}
+    .title-block p{font-size:12px;color:rgba(255,255,255,.75);margin-top:2px}
+    .main-wrapper{width:100%;max-width:860px;padding:28px 16px 0;display:flex;flex-direction:column;gap:20px}
+    .patient-form{background:var(--surface);border-radius:var(--radius);padding:28px 24px;box-shadow:var(--shadow);border:1px solid var(--border)}
+    .patient-form h2{font-size:16px;font-weight:700;color:var(--text);margin-bottom:16px}
+    .form-row{display:flex;gap:12px;flex-wrap:wrap}
+    .form-group{display:flex;flex-direction:column;gap:6px;flex:1;min-width:180px}
+    .form-group label{font-size:13px;font-weight:600;color:var(--text-muted)}
+    .form-group input{padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;outline:none;transition:border .2s}
+    .form-group input:focus{border-color:var(--primary)}
+    .btn-start{width:100%;margin-top:16px;padding:13px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .2s}
+    .btn-start:hover{background:var(--primary-dark)}
+    .progress-bar-wrap{background:var(--surface);border-radius:var(--radius);padding:16px 20px 14px;box-shadow:var(--shadow);border:1px solid var(--border);display:none}
+    .progress-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .progress-label span{font-size:13px;color:var(--text-muted);font-weight:500}
+    .progress-label strong{font-size:14px;color:var(--primary);font-weight:700}
+    .progress-track{height:8px;background:var(--border);border-radius:99px;overflow:hidden}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:99px;transition:width .4s ease}
+    .slide-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+    .slide-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:#fff;font-size:10px;font-weight:600;color:var(--text-muted);display:flex;align-items:center;justify-content:center;cursor:not-allowed;transition:all .2s;opacity:.45}
+    .slide-dot.active{border-color:var(--primary);background:var(--primary);color:#fff;cursor:default;opacity:1}
+    .slide-dot.done{border-color:var(--done);background:var(--done);color:#fff;cursor:pointer;opacity:1}
+    .slide-dot.done:hover{transform:scale(1.18);box-shadow:0 2px 8px rgba(58,170,110,.4)}
+    .all-done-hint{display:none;font-size:12px;color:var(--done);font-weight:600;margin-top:8px}
+    .all-done-hint.visible{display:block}
+    .video-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;display:none}
+    .video-header{padding:14px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+    .slide-badge{background:var(--primary);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+    .slide-title{font-size:15px;font-weight:600;color:var(--text)}
+    .video-wrap{position:relative;background:#0a0e14}
+    video{width:100%;display:block;max-height:480px;object-fit:contain;background:#0a0e14}
+    .end-overlay{display:none;position:absolute;inset:0;background:rgba(10,14,20,.82);align-items:center;justify-content:center;flex-direction:column;gap:16px}
+    .end-overlay.visible{display:flex}
+    .end-msg{color:#fff;font-size:16px;font-weight:600;text-align:center}
+    .end-msg span{display:block;font-size:13px;font-weight:400;color:rgba(255,255,255,.65);margin-top:4px}
+    .replay-btn{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);color:#fff;font-size:13px;padding:7px 18px;border-radius:99px;cursor:pointer}
+    .replay-btn:hover{background:rgba(255,255,255,.22)}
+    .controls{padding:16px 20px;display:flex;align-items:center;gap:12px;border-top:1px solid var(--border);flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:99px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .18s;font-family:inherit}
+    .btn:disabled{opacity:.38;cursor:not-allowed}
+    .btn-prev{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+    .btn-prev:hover:not(:disabled){background:var(--primary);color:#fff}
+    .btn-next{background:var(--primary);color:#fff;margin-left:auto}
+    .btn-next:hover:not(:disabled){background:var(--primary-dark)}
+    .btn-next.waiting{background:#a0b4c8;cursor:not-allowed}
+    .btn-finish{background:var(--done);color:#fff;margin-left:auto}
+    .btn-finish:hover{background:#2e8f58}
+    .watch-hint{font-size:12px;color:var(--text-muted);margin-left:auto;font-style:italic}
+    .completion-screen{display:none;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);padding:48px 32px;text-align:center;flex-direction:column;align-items:center;gap:16px}
+    .completion-screen.visible{display:flex}
+    .completion-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--done),#2e8f58);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:4px}
+    .completion-screen h2{font-size:22px;font-weight:700;color:var(--text)}
+    .completion-screen p{font-size:14px;color:var(--text-muted);line-height:1.7;max-width:420px}
+    .btn-restart{background:#fff;color:var(--primary);border:1.5px solid var(--primary);margin-top:8px;cursor:pointer}
+    .btn-restart:hover{background:var(--primary);color:#fff}
+    .save-status{font-size:12px;color:var(--text-muted);text-align:center;margin-top:8px}
+
+    /* 이어보기 모달 */
+    .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(10,14,20,.55);z-index:100;align-items:center;justify-content:center}
+    .modal-backdrop.visible{display:flex}
+    .modal{background:#fff;border-radius:16px;padding:32px 28px;max-width:400px;width:90%;box-shadow:0 8px 40px rgba(46,109,164,.18);text-align:center}
+    .modal h3{font-size:17px;font-weight:700;color:var(--text);margin-bottom:10px}
+    .modal p{font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:20px}
+    .modal-btns{display:flex;flex-direction:column;gap:10px}
+    .modal-btn{padding:12px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:background .2s}
+    .modal-btn-resume{background:var(--primary);color:#fff}
+    .modal-btn-resume:hover{background:var(--primary-dark)}
+    .modal-btn-new{background:#f0f4f8;color:var(--text-muted);border:1.5px solid var(--border)}
+    .modal-btn-new:hover{background:var(--border)}
+    .status-badge-patient{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:99px;font-size:12px;font-weight:700}
+    .status-watching-p{background:rgba(91,163,217,.25);color:#a8d8f0}
+    .status-paused-p{background:rgba(230,126,34,.25);color:#f0c080}
+    .status-done-p{background:rgba(58,170,110,.25);color:#80e0a8}
+    .status-stopped-p{background:rgba(231,76,60,.2);color:#f0a09a}
+    .status-badge-patient{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:99px;font-size:12px;font-weight:700}
+    .status-watching-p{background:rgba(91,163,217,.25);color:#a8d8f0}
+    .status-paused-p{background:rgba(230,126,34,.25);color:#f0c080}
+    .status-done-p{background:rgba(58,170,110,.25);color:#80e0a8}
+    .status-stopped-p{background:rgba(231,76,60,.2);color:#f0a09a}
+    @media(max-width:600px){header{padding:14px 16px}.video-header{padding:12px 14px 10px}.controls{padding:12px 14px;gap:8px}.btn{padding:9px 16px;font-size:13px}.watch-hint{display:none}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">🏥</div>
+  <div class="title-block">
+    <h1>자궁적출술 동의서 설명 영상</h1>
+    <p>가톨릭대학교 부천성모병원</p>
+  </div>
+</header>
+<!-- 환자 정보 + 상태 바 -->
+<div id="patientStatusBar" style="display:none;width:100%;background:#1e4f7a;padding:10px 32px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <span style="color:rgba(255,255,255,.7);font-size:12px">👤 환자</span>
+    <span id="statusPatientName" style="color:#fff;font-size:14px;font-weight:700"></span>
+    <span style="color:rgba(255,255,255,.5);font-size:12px">|</span>
+    <span style="color:rgba(255,255,255,.7);font-size:12px">등록번호</span>
+    <span id="statusPatientId" style="color:#fff;font-size:14px;font-weight:700"></span>
+  </div>
+  <div id="statusBadgeWrap">
+    <span id="statusBadgeEl" class="status-badge-patient status-watching-p">● 시청중</span>
+  </div>
+</div>
+<!-- 환자 정보 + 상태 바 -->
+<div id="patientStatusBar" style="display:none;width:100%;background:#1e4f7a;padding:10px 32px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <span style="color:rgba(255,255,255,.7);font-size:12px">👤</span>
+    <span id="statusPatientName" style="color:#fff;font-size:14px;font-weight:700"></span>
+    <span style="color:rgba(255,255,255,.4);font-size:12px">|</span>
+    <span style="color:rgba(255,255,255,.7);font-size:12px">등록번호</span>
+    <span id="statusPatientId" style="color:#fff;font-size:14px;font-weight:700"></span>
+  </div>
+  <span id="statusBadgeEl" class="status-badge-patient status-watching-p">● 시청중</span>
+</div>
+<div class="main-wrapper">
+  <div class="patient-form" id="patientForm">
+    <h2>📋 시청 전 정보를 입력해 주세요</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>환자 성함</label>
+        <input type="text" id="patientName" placeholder="홍길동"/>
+      </div>
+      <div class="form-group">
+        <label>등록번호</label>
+        <input type="text" id="patientId" placeholder="예: 1234567"/>
+      </div>
+    </div>
+    <button class="btn-start" onclick="startVideo()">영상 시청 시작하기 →</button>
+  </div>
+  <div class="progress-bar-wrap" id="progressWrap">
+    <div class="progress-label"><span>전체 진행률</span><strong id="progressText">1 / 18</strong></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:5.56%"></div></div>
+    <div class="slide-dots" id="slideDots"></div>
+    <div class="all-done-hint" id="allDoneHint">✅ 모든 영상 시청 완료! 번호를 클릭하면 원하는 페이지로 이동할 수 있습니다.</div>
+  </div>
+  <div class="video-card" id="videoCard">
+    <div class="video-header">
+      <span class="slide-badge" id="slideBadge">1</span>
+      <span class="slide-title" id="slideTitle">자궁적출술 소개</span>
+    </div>
+    <div class="video-wrap">
+      <video id="mainVideo" controls playsinline preload="metadata"></video>
+      <div class="end-overlay" id="endOverlay">
+        <div class="end-msg">이 설명이 끝났습니다<span>아래 "다음" 버튼을 눌러 계속 진행하세요</span></div>
+        <button class="replay-btn" onclick="replayVideo()">↺ 다시 보기</button>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-prev" id="prevBtn" onclick="goPrev()" disabled>← 이전</button>
+      <span class="watch-hint" id="watchHint">영상을 끝까지 시청해 주세요</span>
+      <button class="btn btn-next waiting" id="nextBtn" onclick="goNext()">다음 →</button>
+    </div>
+  </div>
+  <div class="completion-screen" id="completionScreen">
+    <div class="completion-icon">✓</div>
+    <h2>설명 영상을 모두 시청하셨습니다</h2>
+    <p>자궁적출술에 관한 모든 설명 영상을 완료하셨습니다.<br>궁금하신 사항은 담당 간호사 또는 의사에게 문의해 주세요.</p>
+    <div class="save-status" id="saveStatus"></div>
+    <button class="btn btn-restart" onclick="restartAll()">↺ 처음부터 다시 보기</button>
+  </div>
+</div>
+
+<!-- 이어보기 모달 -->
+<div class="modal-backdrop" id="resumeModal">
+  <div class="modal">
+    <h3>📽️ 이전 시청 기록이 있습니다</h3>
+    <p id="resumeModalMsg">마지막으로 시청한 기록에서 이어서 보시겠습니까?</p>
+    <div class="modal-btns">
+      <button class="modal-btn modal-btn-resume" onclick="resumeWatch()">▶ 이어서 보기</button>
+      <button class="modal-btn modal-btn-new" onclick="startFresh()">↺ 처음부터 다시 보기</button>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, doc, setDoc, serverTimestamp, query, where, getDocs, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getDatabase, ref, onDisconnect, set as rtSet } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const cfg={apiKey:"AIzaSyBKYESSc6B-wzwDEv6iPwD0m9k9z53FRuQ",authDomain:"cmcbc-hysterectomy.firebaseapp.com",projectId:"cmcbc-hysterectomy",storageBucket:"cmcbc-hysterectomy.firebasestorage.app",messagingSenderId:"327432703923",appId:"1:327432703923:web:adefc74a55b5f592fa45c6"};
+const app=initializeApp(cfg);
+const db=getFirestore(app);
+window._db=db; window._addDoc=addDoc; window._setDoc=setDoc; window._doc=doc; window._collection=collection; window._serverTimestamp=serverTimestamp; window._query=query; window._where=where; window._getDocs=getDocs; window._orderBy=orderBy; window._limit=limit;
+const rtdb=getDatabase(app);
+window._rtdb=rtdb; window._ref=ref; window._onDisconnect=onDisconnect; window._rtSet=rtSet;
+</script>
+<script>
+const TOTAL=18;
+const slideTitles=["자궁적출술 소개","자궁적출술 소개","여성생식기 구조와 기능","전자궁 적출술","자궁적출술 적응증","자궁적출술 방법(복강경 수술, 개복 수술, 로봇수술)","자궁적출술 방법(복강경 수술, 개복 수술, 로봇수술)","복강경 하 자궁 적출술(발생 가능한 증상)","복강경 하 자궁 적출술(수술 후 관리)","복강경 하 자궁 적출술(수술 후 관리)","수술 전 설명","수술 전 준비 : 전신마취","전신마취 합병증","수혈가능성 설명","수술 후 통증 조절","비급여 물품 사용에 대한 설명","Q&A","응원 메세지"];
+const videoSrcs=Array.from({length:TOTAL},(_,i)=>`slide_${String(i+1).padStart(2,'0')}.mp4`);
+let current=0,watched=new Array(TOTAL).fill(false),patientInfo={},sessionStart=null,sessionDocId=null;
+let slideData=Array.from({length:TOTAL},(_,i)=>({index:i,title:slideTitles[i],watchCount:0,replayCount:0,totalWatchSec:0,startTimes:[],pauseCount:0,completed:false}));
+let currentPlayStart=null,isPlaying=false,videoReady=false,pushInterval=null;
+
+const mainVideo=document.getElementById('mainVideo');
+const slideBadge=document.getElementById('slideBadge');
+const slideTitle=document.getElementById('slideTitle');
+const prevBtn=document.getElementById('prevBtn');
+const nextBtn=document.getElementById('nextBtn');
+const endOverlay=document.getElementById('endOverlay');
+const watchHint=document.getElementById('watchHint');
+const progressFill=document.getElementById('progressFill');
+const progressText=document.getElementById('progressText');
+const videoCard=document.getElementById('videoCard');
+const completionScreen=document.getElementById('completionScreen');
+
+const dotsContainer=document.getElementById('slideDots');
+for(let i=0;i<TOTAL;i++){const d=document.createElement('div');d.className='slide-dot';d.id=`dot-${i}`;d.textContent=i+1;d.title=slideTitles[i];d.onclick=()=>jumpTo(i);dotsContainer.appendChild(d);}
+
+let _pendingResume=null; // 이어보기 대기 중인 기존 문서
+
+async function startVideo(){
+  const name=document.getElementById('patientName').value.trim();
+  const id=document.getElementById('patientId').value.trim();
+  if(!name||!id){alert('성함과 등록번호를 입력해 주세요.');return;}
+  patientInfo={name,id};
+
+  // Firebase에서 같은 등록번호의 미완료 기록 조회
+  try{
+    // 등록번호로만 단순 조회 (인덱스 최소화)
+    const q=window._query(
+      window._collection(window._db,'watchRecords'),
+      window._where('patientInfo.id','==',id)
+    );
+    const snap=await window._getDocs(q);
+    // 미완료 기록 중 가장 최근 것 선택 (클라이언트 정렬)
+    let existingDoc=null;
+    let latestTime=0;
+    snap.forEach(d=>{
+      const data=d.data();
+      if(data.status!=='시청완료'){
+        const t=data.createdAt?.seconds||0;
+        if(t>latestTime){latestTime=t; existingDoc={id:d.id,...data};}
+      }
+    });
+    if(existingDoc){
+      _pendingResume=existingDoc;
+      const lastSlide=(_pendingResume.currentSlide||0)+1;
+      const doneCount=(_pendingResume.slideData||[]).filter(s=>s.completed).length;
+      document.getElementById('resumeModalMsg').textContent=
+        `${name} 님의 이전 시청 기록이 있습니다.
+${doneCount}페이지 시청완료 · 마지막 재생 위치: ${lastSlide}페이지
+이어서 보시겠습니까?`;
+      document.getElementById('resumeModal').classList.add('visible');
+      return;
+    }
+  }catch(e){console.warn('기록 조회 실패',e);}
+
+  // 기존 기록 없음 → 새로 시작
+  await beginSession(false);
+}
+
+async function resumeWatch(){
+  document.getElementById('resumeModal').classList.remove('visible');
+  if(!_pendingResume){await beginSession(false);return;}
+  // 기존 세션 이어받기
+  sessionDocId=_pendingResume.id;
+  sessionStart=Date.now();
+  patientInfo={...(_pendingResume.patientInfo||{}), resumedAt:new Date().toISOString()};
+  // 이전 slideData 복원
+  if(_pendingResume.slideData){
+    slideData=_pendingResume.slideData.map(s=>({...s}));
+    watched=slideData.map(s=>!!s.completed);
+  }
+  const resumeSlide=_pendingResume.currentSlide||0;
+  _pendingResume=null;
+  showPlayer();
+  pushInterval=setInterval(()=>pushStatus(isPlaying?'시청중':'일시정지'),10000);
+  loadSlide(resumeSlide);
+}
+
+async function startFresh(){
+  document.getElementById('resumeModal').classList.remove('visible');
+  _pendingResume=null;
+  await beginSession(false);
+}
+
+async function beginSession(){
+  patientInfo={...patientInfo, startAt:new Date().toISOString()};
+  sessionStart=Date.now();
+  try{
+    const ref=await window._addDoc(window._collection(window._db,'watchRecords'),{
+      patientInfo,slideData,status:'시청중',currentSlide:0,
+      createdAt:window._serverTimestamp(),updatedAt:window._serverTimestamp()
+    });
+    sessionDocId=ref.id;
+    // ✅ 브라우저 종료 시 Realtime DB로 중단 상태 기록
+    setupDisconnect(sessionDocId);
+  }catch(e){console.warn('Firebase 초기화 실패',e);}
+  showPlayer();
+  pushInterval=setInterval(()=>pushStatus(isPlaying?'시청중':'일시정지'),10000);
+  loadSlide(0);
+}
+
+function setupDisconnect(docId){
+  try{
+    // Realtime DB에 presence 기록
+    const presRef=window._ref(window._rtdb,`presence/${docId}`);
+    window._rtSet(presRef, {status:'시청중', docId, ts: Date.now()});
+    // 브라우저 종료 시 자동 삭제 → Cloud Function 없이 Firestore는 직접 못 바꾸므로
+    // beforeunload로 동기 fetch 사용
+    window._presRef=presRef;
+  }catch(e){console.warn('disconnect 설정 실패',e);}
+}
+
+// ✅ 브라우저 닫기/새로고침 시 시청중단 상태로 업데이트
+window.addEventListener('beforeunload', ()=>{
+  if(!sessionDocId)return;
+  // sendBeacon으로 비동기 없이 전송
+  const url=`https://firestore.googleapis.com/v1/projects/cmcbc-hysterectomy/databases/(default)/documents/watchRecords/${sessionDocId}?updateMask.fieldPaths=status&updateMask.fieldPaths=updatedAt`;
+  const body=JSON.stringify({fields:{status:{stringValue:'시청중단'}}});
+  navigator.sendBeacon('https://firestore.googleapis.com/v1/projects/cmcbc-hysterectomy/databases/(default)/documents/watchRecords/'+sessionDocId, body);
+  // fetch keepalive 백업
+  try{
+    fetch(`https://us-central1-cmcbc-hysterectomy.cloudfunctions.net/setDisconnected?docId=${sessionDocId}`,{method:'GET',keepalive:true}).catch(()=>{});
+  }catch(e){}
+});
+
+function showPlayer(){
+  document.getElementById('patientForm').style.display='none';
+  document.getElementById('progressWrap').style.display='block';
+  videoCard.style.display='block';
+  // 환자 정보 상태바 표시
+  const bar=document.getElementById('patientStatusBar');
+  bar.style.display='flex';
+  document.getElementById('statusPatientName').textContent=patientInfo.name||'';
+  document.getElementById('statusPatientId').textContent=patientInfo.id||'';
+  updateDots();
+}
+
+function loadSlide(index){
+  if(currentPlayStart!==null){slideData[current].totalWatchSec+=Math.round((Date.now()-currentPlayStart)/1000);currentPlayStart=null;}
+  current=index; videoReady=false; isPlaying=false; videoEnded=false; pauseStartTime=null;
+  mainVideo.src=videoSrcs[index]; mainVideo.load(); mainVideo.play();
+  slideData[index].watchCount++; slideData[index].startTimes.push(new Date().toISOString());
+  slideBadge.textContent=index+1; slideTitle.textContent=slideTitles[index];
+  endOverlay.classList.remove('visible'); setNextEnabled(false); prevBtn.disabled=(index===0);
+  updateProgress(); updateDots(); pushStatus('시청중');
+}
+
+mainVideo.addEventListener('playing',()=>{
+  videoReady=true; isPlaying=true; videoEnded=false;
+  // 일시정지 지속 시간 측정 종료
+  if(pauseStartTime!==null){
+    slideData[current].pauseTotalSec+=Math.round((Date.now()-pauseStartTime)/1000);
+    pauseStartTime=null;
+  }
+  if(!currentPlayStart)currentPlayStart=Date.now();
+  endOverlay.classList.remove('visible');
+  pushStatus('시청중');
+});
+mainVideo.addEventListener('pause',()=>{
+  if(!videoReady||mainVideo.ended||videoEnded||!isPlaying)return; // ✅ videoEnded로 영상 종료 후 pause 완전 차단
+  isPlaying=false;
+  if(currentPlayStart){slideData[current].totalWatchSec+=Math.round((Date.now()-currentPlayStart)/1000);currentPlayStart=null;}
+  slideData[current].pauseCount++;
+  pauseStartTime=Date.now(); // ✅ 일시정지 시작 시각 기록
+  pushStatus('일시정지');
+});
+mainVideo.addEventListener('play',()=>{if(videoReady){isPlaying=true;if(!currentPlayStart)currentPlayStart=Date.now();pushStatus('시청중');}endOverlay.classList.remove('visible');});
+mainVideo.addEventListener('ended',()=>{
+  videoEnded=true; // ✅ ended 플래그 설정 - 이후 pause 이벤트 차단
+  pauseStartTime=null; // ✅ 혹시 남아있는 일시정지 타이머 초기화
+  if(currentPlayStart){slideData[current].totalWatchSec+=Math.round((Date.now()-currentPlayStart)/1000);currentPlayStart=null;}
+  isPlaying=false; slideData[current].completed=true; watched[current]=true;
+  endOverlay.classList.add('visible'); setNextEnabled(true); updateDots();
+  if(current===TOTAL-1){nextBtn.textContent='완료 ✓';nextBtn.classList.add('btn-finish');}
+  if(watched.every(Boolean))document.getElementById('allDoneHint').classList.add('visible');
+  pushStatus(current===TOTAL-1?'시청완료':'슬라이드종료');
+});
+
+function updateStatusBadge(status){
+  const el=document.getElementById('statusBadgeEl');
+  if(!el)return;
+  const map={
+    '시청중':['status-watching-p','● 시청중'],
+    '일시정지':['status-paused-p','⏸ 일시정지'],
+    '시청완료':['status-done-p','✅ 시청완료'],
+    '시청중단':['status-stopped-p','■ 시청중단'],
+  };
+  const [cls,label]=map[status]||['status-watching-p','● 시청중'];
+  el.className='status-badge-patient '+cls;
+  el.textContent=label;
+}
+
+async function pushStatus(status){
+  updateStatusBadge(status);
+  if(!sessionDocId)return;
+  // 현재 재생 중 시간도 반영
+  const liveData=slideData.map((s,i)=>{
+    if(i===current&&currentPlayStart&&isPlaying){
+      return{...s,totalWatchSec:s.totalWatchSec+Math.round((Date.now()-currentPlayStart)/1000)};
+    }
+    return s;
+  });
+  try{
+    await window._setDoc(window._doc(window._db,'watchRecords',sessionDocId),{patientInfo,slideData:liveData,status,currentSlide:current,updatedAt:window._serverTimestamp()},{merge:true});
+  }catch(e){console.warn('push 실패',e);}
+}
+
+function updateProgress(){const pct=((current+1)/TOTAL*100).toFixed(2);progressFill.style.width=pct+'%';progressText.textContent=`${current+1} / ${TOTAL}`;}
+function updateDots(){for(let i=0;i<TOTAL;i++){const d=document.getElementById(`dot-${i}`);d.className='slide-dot';if(i===current)d.classList.add('active');else if(watched[i])d.classList.add('done');}}
+function setNextEnabled(enabled){if(enabled){nextBtn.classList.remove('waiting');nextBtn.disabled=false;watchHint.style.opacity='0';}else{nextBtn.classList.add('waiting');nextBtn.disabled=false;watchHint.style.opacity='1';}}
+nextBtn.addEventListener('click',()=>{if(!watched[current]&&nextBtn.classList.contains('waiting')){watchHint.style.color='#c0392b';watchHint.style.fontWeight='700';setTimeout(()=>{watchHint.style.color='';watchHint.style.fontWeight='';},1500);}});
+function goNext(){if(!watched[current])return;if(current===TOTAL-1){showCompletion();return;}loadSlide(current+1);}
+function goPrev(){if(current>0)loadSlide(current-1);}
+function jumpTo(index){const a=watched.every(Boolean);if(a){loadSlide(index);}else if(index===0||index<=current||watched[index-1]){loadSlide(index);}}
+function replayVideo(){slideData[current].replayCount++;endOverlay.classList.remove('visible');mainVideo.currentTime=0;mainVideo.play();}
+async function showCompletion(){
+  if(currentPlayStart){slideData[current].totalWatchSec+=Math.round((Date.now()-currentPlayStart)/1000);currentPlayStart=null;}
+  clearInterval(pushInterval);
+  const totalSec=Math.round((Date.now()-sessionStart)/1000);
+  patientInfo.endAt=new Date().toISOString(); patientInfo.totalSec=totalSec;
+  videoCard.style.display='none'; completionScreen.classList.add('visible');
+  progressFill.style.width='100%'; progressText.textContent=`${TOTAL} / ${TOTAL} — 완료`;
+  for(let i=0;i<TOTAL;i++)document.getElementById(`dot-${i}`).className='slide-dot done';
+  const ss=document.getElementById('saveStatus'); ss.textContent='📡 저장 중...';
+  try{
+    await window._setDoc(window._doc(window._db,'watchRecords',sessionDocId),{patientInfo,slideData,status:'시청완료',currentSlide:TOTAL-1,updatedAt:window._serverTimestamp()},{merge:true});
+    ss.textContent='✅ 시청 데이터가 저장되었습니다.';
+  }catch(e){ss.textContent='⚠️ 저장 오류: '+e.message;}
+}
+function restartAll(){
+  watched.fill(false);
+  slideData=Array.from({length:TOTAL},(_,i)=>({index:i,title:slideTitles[i],watchCount:0,replayCount:0,totalWatchSec:0,startTimes:[],pauseCount:0,pauseTotalSec:0,completed:false}));
+  videoCard.style.display=''; completionScreen.classList.remove('visible');
+  nextBtn.textContent='다음 →'; nextBtn.classList.remove('btn-finish');
+  document.getElementById('allDoneHint').classList.remove('visible');
+  document.getElementById('saveStatus').textContent='';
+  sessionStart=Date.now(); loadSlide(0);
+}
+</script>
+</body>
+</html>

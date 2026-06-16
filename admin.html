@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>관리자 대시보드 — 자궁적출술 설명 영상</title>
+  <style>
+    :root{--bg:#f0f4f8;--surface:#fff;--primary:#2e6da4;--primary-dark:#1e4f7a;--accent:#5ba3d9;--text:#1a2535;--text-muted:#5a6a80;--border:#d0dce8;--done:#3aaa6e;--warn:#e67e22;--danger:#e74c3c;--shadow:0 4px 24px rgba(46,109,164,.10);--radius:14px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+    header{background:var(--primary);padding:16px 32px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 12px rgba(46,109,164,.18)}
+    .logo{width:36px;height:36px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+    header h1{font-size:16px;font-weight:700;color:#fff}
+    header p{font-size:12px;color:rgba(255,255,255,.7);margin-top:2px}
+    .wrap{max-width:1100px;margin:0 auto;padding:28px 16px}
+    .section{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:20px;overflow:hidden}
+    .section-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .section-header h2{font-size:15px;font-weight:700}
+    .section-body{padding:20px}
+    .empty-msg,.loading-msg{text-align:center;color:var(--text-muted);font-size:14px;padding:40px 0}
+    /* 검색 + 툴바 */
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+    .search-box{flex:1;min-width:200px;padding:9px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;outline:none;transition:border .2s}
+    .search-box:focus{border-color:var(--primary)}
+    /* 환자 목록 */
+    .patient-list{display:flex;flex-direction:column;gap:10px}
+    .patient-card{border:1.5px solid var(--border);border-radius:10px;overflow:hidden;transition:box-shadow .2s}
+    .patient-card.selected{border-color:var(--primary)}
+    .pc-header{padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}
+    .pc-header:hover{background:#f8fafc}
+    .pc-checkbox{width:18px;height:18px;cursor:pointer;accent-color:var(--primary);flex-shrink:0}
+    .pc-name{font-size:15px;font-weight:700}
+    .pc-meta{font-size:12px;color:var(--text-muted)}
+    .pc-time{margin-left:auto;font-size:12px;color:var(--text-muted);white-space:nowrap}
+    .status-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+    .status-watching{background:#e8f4fd;color:#2e6da4}
+    .status-paused{background:#fef9e7;color:var(--warn)}
+    .status-done{background:#e8f8f0;color:var(--done)}
+    .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+    .dot-watching{background:#2e6da4;animation:pulse 1.2s infinite}
+    .dot-paused{background:var(--warn)}
+    .dot-done{background:var(--done)}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    .slide-progress{padding:8px 16px 12px;border-top:1px solid #f0f4f8;display:flex;gap:4px;flex-wrap:wrap}
+    .sp-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);background:#fff;font-size:9px;font-weight:600;color:var(--text-muted);display:flex;align-items:center;justify-content:center}
+    .sp-dot.done{background:var(--done);border-color:var(--done);color:#fff}
+    .sp-dot.current{background:var(--primary);border-color:var(--primary);color:#fff}
+    /* 상세 분석 */
+    .detail-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .home-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--text-muted);transition:all .18s;font-family:inherit}
+    .home-btn:hover{border-color:var(--primary);color:var(--primary)}
+    .slide-table{width:100%;border-collapse:collapse;font-size:13px}
+    .slide-table th{background:#f0f4f8;padding:10px 12px;text-align:left;font-weight:600;color:var(--text-muted);border-bottom:1px solid var(--border)}
+    .slide-table td{padding:10px 12px;border-bottom:1px solid #edf2f7;vertical-align:middle}
+    .slide-table tr:last-child td{border-bottom:none}
+    .bar-wrap{width:90px;height:8px;background:var(--border);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle}
+    .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+    .bar-fill.replay{background:linear-gradient(90deg,var(--warn),#f39c12)}
+    .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600}
+    .tag-ok{background:#e8f8f0;color:var(--done)}
+    .tag-warn{background:#fef9e7;color:var(--warn)}
+    .tag-danger{background:#fdecea;color:var(--danger)}
+    .ai-box{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:18px;font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .18s;font-family:inherit}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-primary:hover:not(:disabled){background:var(--primary-dark)}
+    .btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+    .btn-outline:hover{background:var(--primary);color:#fff}
+    .btn-danger{background:#fff;color:var(--danger);border:1.5px solid var(--danger)}
+    .btn-danger:hover{background:var(--danger);color:#fff}
+    .btn-success{background:var(--done);color:#fff}
+    .btn-success:hover{background:#2e8f58}
+    .stats-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+    .stat-box{flex:1;min-width:100px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px 14px;text-align:center}
+    .stat-val{font-size:20px;font-weight:700;color:var(--primary)}
+    .stat-label{font-size:11px;color:var(--text-muted);margin-top:4px}
+    .realtime-label{font-size:11px;color:var(--done);font-weight:600}
+    .bulk-bar{display:none;align-items:center;gap:8px;padding:10px 16px;background:#f0f4f8;border-bottom:1px solid var(--border);flex-wrap:wrap}
+    .bulk-bar.visible{display:flex}
+    @media(max-width:700px){header{padding:14px 16px}.wrap{padding:16px 10px}.bar-wrap{width:60px}.pc-time{display:none}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">🏥</div>
+  <div>
+    <h1>관리자 대시보드 — 자궁적출술 설명 영상</h1>
+    <p>가톨릭대학교 부천성모병원</p>
+  </div>
+</header>
+<div class="wrap">
+  <!-- 환자 목록 섹션 -->
+  <div class="section" id="listSection">
+    <div class="section-header">
+      <div style="display:flex;align-items:center;gap:8px">
+        <h2>👥 시청 환자 목록</h2>
+        <span class="realtime-label">● 실시간</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-success" onclick="exportExcel()">📥 엑셀 다운로드</button>
+        <button class="btn btn-danger" id="bulkDeleteBtn" onclick="bulkDelete()" style="display:none">🗑 선택 삭제</button>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="toolbar">
+        <input class="search-box" id="searchBox" placeholder="🔍 이름 또는 등록번호 검색..." oninput="filterList()"/>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="selectAll" onchange="toggleSelectAll()" style="accent-color:var(--primary)"/> 전체선택
+        </label>
+      </div>
+      <div id="patientList"><p class="loading-msg">⏳ 데이터 불러오는 중...</p></div>
+    </div>
+  </div>
+
+  <!-- 상세 분석 섹션 -->
+  <div class="section" id="detailSection" style="display:none">
+    <div class="section-header">
+      <div class="detail-header">
+        <button class="home-btn" onclick="goHome()">← 목록으로</button>
+        <h2 id="detailTitle">📊 상세 분석</h2>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-danger" id="deleteBtn" onclick="clearRecord()">🗑 이 기록 삭제</button>
+        <button class="btn btn-primary" onclick="runAI()" id="aiBtn">🤖 AI 분석 요청</button>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="stats-row" id="statsRow"></div>
+      <table class="slide-table">
+        <thead><tr><th>#</th><th>페이지 제목</th><th>시청 횟수</th><th>다시보기</th><th>일시정지 횟수</th><th>일시정지 시간</th><th>총 시청시간</th><th>완료</th></tr></thead>
+        <tbody id="slideTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AI 분석 섹션 -->
+  <div class="section" id="aiSection" style="display:none">
+    <div class="section-header">
+      <div class="detail-header">
+        <button class="home-btn" onclick="goHome()">← 목록으로</button>
+        <h2>🤖 AI 분석 결과</h2>
+      </div>
+    </div>
+    <div class="section-body"><div class="ai-box" id="aiResult"></div></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, onSnapshot, deleteDoc, doc, query, orderBy, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyBKYESSc6B-wzwDEv6iPwD0m9k9z53FRuQ",authDomain:"cmcbc-hysterectomy.firebaseapp.com",projectId:"cmcbc-hysterectomy",storageBucket:"cmcbc-hysterectomy.firebasestorage.app",messagingSenderId:"327432703923",appId:"1:327432703923:web:adefc74a55b5f592fa45c6"};
+const app=initializeApp(cfg);
+const db=getFirestore(app);
+window._db=db; window._deleteDoc=deleteDoc; window._doc=doc; window._writeBatch=writeBatch;
+
+const q=query(collection(db,'watchRecords'),orderBy('createdAt','desc'));
+onSnapshot(q,snap=>{
+  window._allRecords=[];
+  snap.forEach(d=>window._allRecords.push({id:d.id,...d.data()}));
+  filterList();
+  if(window._selectedDocId){
+    const upd=window._allRecords.find(r=>r.id===window._selectedDocId);
+    if(upd){window._selectedRecord=upd; if(document.getElementById('detailSection').style.display!=='none')renderDetail(upd);}
+  }
+});
+</script>
+
+<script>
+window._allRecords=[]; window._selectedRecord=null; window._selectedDocId=null;
+let checkedIds=new Set();
+
+function fmtSec(s){if(!s||s===0)return '0초';const m=Math.floor(s/60),sec=s%60;return m>0?`${m}분 ${sec}초`:`${sec}초`;}
+function fmtDate(val){if(!val)return '-';const d=val.toDate?val.toDate():new Date(val);return d.toLocaleDateString('ko-KR')+' '+d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});}
+function statusBadge(status){
+  if(status==='시청완료')return `<span class="status-badge status-done"><span class="status-dot dot-done"></span>시청완료</span>`;
+  if(status==='일시정지'||status==='슬라이드종료')return `<span class="status-badge status-paused"><span class="status-dot dot-paused"></span>일시정지</span>`;
+  if(status==='시청중단')return `<span class="status-badge" style="background:#fdecea;color:var(--danger)"><span class="status-dot" style="background:var(--danger)"></span>시청중단</span>`;
+  return `<span class="status-badge status-watching"><span class="status-dot dot-watching"></span>시청중</span>`;
+}
+
+function filterList(){
+  const kw=(document.getElementById('searchBox')?.value||'').trim().toLowerCase();
+  const records=window._allRecords.filter(r=>{
+    if(!kw)return true;
+    return (r.patientInfo?.name||'').toLowerCase().includes(kw)||(r.patientInfo?.id||'').toLowerCase().includes(kw);
+  });
+  renderList(records);
+}
+
+function renderList(recordsRaw){
+  let records=[...recordsRaw];
+  const el=document.getElementById('patientList');
+  if(!records||!records.length){el.innerHTML='<p class="empty-msg">검색 결과가 없습니다.</p>';return;}
+  // updatedAt이 3분 이상 지났고 시청중이면 시청중단으로 표시
+  const now=Date.now();
+  records=records.map(r=>{
+    if(r.status==='시청중'||r.status==='일시정지'){
+      const updSec=r.updatedAt?.seconds||0;
+      const diffMin=(now/1000-updSec)/60;
+      if(diffMin>3) return {...r, status:'시청중단'};
+    }
+    return r;
+  });
+  el.innerHTML='<div class="patient-list">'+records.map(r=>{
+    const done=(r.slideData||[]).filter(s=>s.completed).length;
+    const cur=r.currentSlide||0;
+    const checked=checkedIds.has(r.id);
+    const miniDots=Array.from({length:18},(_,j)=>{
+      const s=(r.slideData||[])[j]||{};
+      let cls='sp-dot';
+      if(s.completed)cls+=' done';
+      else if(j===cur&&r.status!=='시청완료')cls+=' current';
+      return `<span class="${cls}" title="${s.title||''}">${j+1}</span>`;
+    }).join('');
+    return `<div class="patient-card${window._selectedDocId===r.id?' selected':''}" id="pc-${r.id}">
+      <div class="pc-header" onclick="handleCardClick(event,'${r.id}')">
+        <input type="checkbox" class="pc-checkbox" ${checked?'checked':''} onclick="handleCheck(event,'${r.id}')"/>
+        <span class="pc-name">🙍 ${r.patientInfo?.name||'-'}</span>
+        <span class="pc-meta">등록번호: ${r.patientInfo?.id||'-'}</span>
+        ${statusBadge(r.status)}
+        <span style="font-size:12px;color:var(--text-muted)">${cur+1}/${18} 슬라이드</span>
+        <span class="pc-time">시작: ${fmtDate(r.createdAt)}</span>
+      </div>
+      <div class="slide-progress">${miniDots}</div>
+    </div>`;
+  }).join('')+'</div>';
+  updateBulkBar();
+}
+
+function handleCardClick(e,docId){
+  if(e.target.type==='checkbox')return;
+  selectRecord(docId);
+}
+function handleCheck(e,docId){
+  e.stopPropagation();
+  if(e.target.checked)checkedIds.add(docId);
+  else checkedIds.delete(docId);
+  updateBulkBar();
+  filterList();
+}
+function toggleSelectAll(){
+  const all=document.getElementById('selectAll').checked;
+  const visible=window._allRecords.filter(r=>{
+    const kw=(document.getElementById('searchBox')?.value||'').toLowerCase();
+    return !kw||(r.patientInfo?.name||'').toLowerCase().includes(kw)||(r.patientInfo?.id||'').toLowerCase().includes(kw);
+  });
+  if(all)visible.forEach(r=>checkedIds.add(r.id));
+  else checkedIds.clear();
+  updateBulkBar(); filterList();
+}
+function updateBulkBar(){
+  const btn=document.getElementById('bulkDeleteBtn');
+  if(checkedIds.size>0){btn.style.display='inline-flex';btn.textContent=`🗑 선택 삭제 (${checkedIds.size}건)`;}
+  else{btn.style.display='none';}
+}
+
+function selectRecord(docId){
+  window._selectedDocId=docId;
+  window._selectedRecord=window._allRecords.find(r=>r.id===docId);
+  document.getElementById('listSection').style.display='none';
+  document.getElementById('detailSection').style.display='block';
+  document.getElementById('aiSection').style.display='none';
+  renderDetail(window._selectedRecord);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goHome(){
+  window._selectedDocId=null; window._selectedRecord=null;
+  document.getElementById('listSection').style.display='block';
+  document.getElementById('detailSection').style.display='none';
+  document.getElementById('aiSection').style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderDetail(r){
+  if(!r)return;
+  document.getElementById('detailTitle').textContent=`📊 ${r.patientInfo?.name||'-'} 님 상세 분석`;
+  const sd=r.slideData||[];
+  const done=sd.filter(s=>s.completed).length;
+  const totalWatch=sd.reduce((a,s)=>a+(s.totalWatchSec||0),0);
+  const totalReplay=sd.reduce((a,s)=>a+(s.replayCount||0),0);
+  const maxSlide=sd.reduce((a,b)=>(b.replayCount||0)>(a.replayCount||0)?b:a,sd[0]||{});
+  document.getElementById('statsRow').innerHTML=`
+    <div class="stat-box"><div class="stat-val">${done}/18</div><div class="stat-label">완료 슬라이드</div></div>
+    <div class="stat-box"><div class="stat-val">${fmtSec(r.patientInfo?.totalSec||totalWatch)}</div><div class="stat-label">총 시청 시간</div></div>
+    <div class="stat-box"><div class="stat-val">${totalReplay}회</div><div class="stat-label">다시보기</div></div>
+    <div class="stat-box"><div class="stat-val">${(maxSlide.replayCount||0)>0?(maxSlide.index+1)+'번':'-'}</div><div class="stat-label">가장 많이 반복</div></div>
+    <div class="stat-box"><div class="stat-val" style="font-size:14px">${statusBadge(r.status)}</div><div class="stat-label">현재 상태</div></div>
+  `;
+  const maxSec=Math.max(...sd.map(s=>s.totalWatchSec||0),1);
+  const maxReplay=Math.max(...sd.map(s=>s.replayCount||0),1);
+  document.getElementById('slideTableBody').innerHTML=sd.map(s=>{
+    const pct=Math.round((s.totalWatchSec||0)/maxSec*100);
+    const rpct=Math.round((s.replayCount||0)/maxReplay*100);
+    let tag=!s.completed?'<span class="tag tag-danger">미시청</span>':(s.replayCount||0)>=2?'<span class="tag tag-warn">반복시청</span>':'<span class="tag tag-ok">완료</span>';
+    return `<tr>
+      <td style="font-weight:700;color:var(--primary)">${s.index+1}</td>
+      <td>${s.title}</td>
+      <td>${s.watchCount||0}회</td>
+      <td>${(s.replayCount||0)>0?`<span style="font-weight:700;color:var(--warn)">${s.replayCount}회</span><span class="bar-wrap" style="margin-left:6px"><span class="bar-fill replay" style="width:${rpct}%"></span></span>`:'0회'}</td>
+      <td>${(s.pauseCount||0)>0?`<span style="font-weight:700;color:var(--warn)">${s.pauseCount}회</span>`:'0회'}</td>
+      <td>${(s.pauseTotalSec||0)>0?`<span style="font-weight:700;color:var(--warn)">${fmtSec(s.pauseTotalSec||0)}</span>`:'0초'}</td>
+      <td><span class="bar-wrap"><span class="bar-fill" style="width:${pct}%"></span></span><span style="margin-left:6px;font-size:12px;color:var(--text-muted)">${fmtSec(s.totalWatchSec||0)}</span></td>
+      <td>${tag}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function clearRecord(){
+  if(!window._selectedDocId)return;
+  if(!confirm(`${window._selectedRecord?.patientInfo?.name||'선택된 환자'} 님의 기록을 삭제할까요?`))return;
+  try{await window._deleteDoc(window._doc(window._db,'watchRecords',window._selectedDocId));goHome();}
+  catch(e){alert('삭제 실패: '+e.message);}
+}
+
+async function bulkDelete(){
+  if(checkedIds.size===0)return;
+  if(!confirm(`선택한 ${checkedIds.size}건의 기록을 모두 삭제할까요?`))return;
+  try{
+    const batch=window._writeBatch(window._db);
+    checkedIds.forEach(id=>batch.delete(window._doc(window._db,'watchRecords',id)));
+    await batch.commit();
+    checkedIds.clear(); document.getElementById('selectAll').checked=false;
+    updateBulkBar();
+  }catch(e){alert('삭제 실패: '+e.message);}
+}
+
+function exportExcel(){
+  const records=window._allRecords;
+  if(!records.length){alert('다운로드할 데이터가 없습니다.');return;}
+  const rows=[['이름','등록번호','시청시작','시청종료','총시청시간(초)','완료슬라이드','총다시보기','상태',
+    ...Array.from({length:18},(_,i)=>`${i+1}번_시청시간(초)`),
+    ...Array.from({length:18},(_,i)=>`${i+1}번_다시보기`),
+    ...Array.from({length:18},(_,i)=>`${i+1}번_일시정지`),
+    ...Array.from({length:18},(_,i)=>`${i+1}번_완료`)
+  ]];
+  records.forEach(r=>{
+    const sd=r.slideData||[];
+    const done=sd.filter(s=>s.completed).length;
+    const totalReplay=sd.reduce((a,s)=>a+(s.replayCount||0),0);
+    const totalSec=r.patientInfo?.totalSec||sd.reduce((a,s)=>a+(s.totalWatchSec||0),0);
+    rows.push([
+      r.patientInfo?.name||'',r.patientInfo?.id||'',
+      r.patientInfo?.startAt||'',r.patientInfo?.endAt||'',
+      totalSec,done,totalReplay,r.status||'',
+      ...Array.from({length:18},(_,i)=>sd[i]?.totalWatchSec||0),
+      ...Array.from({length:18},(_,i)=>sd[i]?.replayCount||0),
+      ...Array.from({length:18},(_,i)=>sd[i]?.pauseCount||0),
+      ...Array.from({length:18},(_,i)=>sd[i]?.completed?'완료':'미완료')
+    ]);
+  });
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const bom='\uFEFF';
+  const blob=new Blob([bom+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url;
+  a.download=`자궁적출술_시청현황_${new Date().toLocaleDateString('ko-KR').replace(/\./g,'').replace(/ /g,'')}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+async function runAI(){
+  if(!window._selectedRecord){alert('먼저 환자를 선택해 주세요.');return;}
+  document.getElementById('aiSection').style.display='block';
+  document.getElementById('aiResult').textContent='🤖 AI가 분석 중입니다...';
+  document.getElementById('aiBtn').disabled=true;
+  const r=window._selectedRecord;
+  const sd=r.slideData||[];
+  const summary=sd.map(s=>`[${s.index+1}번] ${s.title} | 시청:${s.watchCount||0}회 | 다시보기:${s.replayCount||0}회 | 일시정지:${s.pauseCount||0}회 | 시청시간:${s.totalWatchSec||0}초 | 완료:${s.completed?'예':'아니오'}`).join('\n');
+  const prompt=`당신은 자궁적출술 동의서 설명을 담당하는 설명간호사의 보조 AI입니다.
+아래는 환자 ${r.patientInfo?.name}(등록번호: ${r.patientInfo?.id})의 자궁적출술 동의서 설명 영상 시청 데이터입니다.
+총 시청 시간: ${fmtSec(r.patientInfo?.totalSec||0)}
+
+슬라이드별 시청 데이터:
+${summary}
+
+위 데이터를 바탕으로 다음 항목을 분석해 주세요:
+1. 환자가 특히 관심을 가졌거나 이해가 어려웠을 것으로 보이는 슬라이드 (반복시청, 긴 체류 시간 기준)
+2. 미시청 또는 짧게 넘긴 슬라이드
+3. 간호사가 추가로 구두 설명을 보완해야 할 항목 추천
+4. 전반적인 시청 패턴 요약 및 특이사항
+
+전문적이고 간결하게, 실제 간호 현장에서 참고할 수 있도록 작성해 주세요.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    document.getElementById('aiResult').textContent=data.content?.map(c=>c.text||'').join('')||'결과 없음';
+  }catch(e){document.getElementById('aiResult').textContent='오류: '+e.message;}
+  document.getElementById('aiBtn').disabled=false;
+  document.getElementById('aiSection').scrollIntoView({behavior:'smooth',block:'start'});
+}
+</script>
+</body>
+</html>
